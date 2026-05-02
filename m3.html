@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plan Agregado de Producción</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f4f4;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+        h1, h2 {
+            color: #000;
+        }
+        .header-bar {
+            background-color: #F9C000;
+            padding: 15px 20px;
+            border-bottom: 4px solid #000;
+            margin-bottom: 20px;
+        }
+        .header-bar h1 {
+            margin: 0;
+            font-size: 24px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .container {
+            max-width: 100%;
+            overflow-x: auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .params-container {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+        .param-group {
+            flex: 1;
+            min-width: 300px;
+            background: #fff;
+            border: 1px solid #e0e0e0;
+            border-top: 4px solid #333;
+            border-radius: 8px;
+            padding: 15px 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .param-group h3 {
+            margin-top: 0;
+            font-size: 16px;
+            color: #333;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 8px;
+            margin-bottom: 15px;
+        }
+        .param-table {
+            width: 100%;
+            border-collapse: collapse;
+            border: none;
+        }
+        .param-table td {
+            border: none;
+            padding: 8px 4px;
+            border-bottom: 1px dashed #eee;
+        }
+        .param-table td:last-child {
+            text-align: right;
+        }
+        .param-table .label {
+            font-weight: 600;
+            color: #555;
+            background: transparent;
+        }
+
+        .tooltip-container {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            cursor: help;
+        }
+        .tooltip-icon {
+            background: #e0e0e0;
+            color: #555;
+            border-radius: 50%;
+            width: 14px;
+            height: 14px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            margin-left: 6px;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+        .tooltip-container:hover .tooltip-icon {
+            background: #333;
+            color: #fff;
+        }
+        .tooltip-container::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 130%;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #222;
+            color: #fff;
+            padding: 6px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: normal;
+            width: max-content;
+            max-width: 220px;
+            text-align: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.2s ease, bottom 0.2s ease;
+            z-index: 100;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            line-height: 1.4;
+        }
+        .tooltip-container::before {
+            content: "";
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 5px;
+            border-style: solid;
+            border-color: #222 transparent transparent transparent;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.2s ease;
+            z-index: 100;
+        }
+        .tooltip-container:hover::after {
+            opacity: 1;
+            visibility: visible;
+            bottom: 140%;
+        }
+        .tooltip-container:hover::before {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .matriz-table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-bottom: 30px;
+            font-size: 13px;
+        }
+        .matriz-table th, .matriz-table td {
+            border: 1px solid #ccc;
+            padding: 8px 10px;
+            text-align: right;
+            white-space: nowrap;
+        }
+        .matriz-table th {
+            background-color: #333;
+            color: #fff;
+            text-align: center;
+        }
+        .matriz-table td.label {
+            text-align: left;
+            font-weight: bold;
+            background-color: #f9f9f9;
+        }
+        
+        /* Estilo para las cabeceras de agrupación de la tabla */
+        .group-header td {
+            background-color: #e0e0e0;
+            color: #333;
+            text-align: left;
+            font-size: 14px;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+            padding: 10px;
+        }
+
+        input {
+            width: 70px;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            text-align: right;
+            font-weight: bold;
+            background-color: #fffde7;
+            transition: all 0.3s ease;
+        }
+        input:focus {
+            outline: none;
+            background-color: #fff;
+            border-color: #F9C000;
+            box-shadow: 0 0 5px rgba(249, 192, 0, 0.5);
+        }
+        
+        .editable-row td {
+            background-color: #fff9c4;
+        }
+        .result-row td {
+            font-weight: bold;
+            color: #d32f2f;
+        }
+        .warning-row td {
+            color: #555;
+            font-size: 11px;
+            background-color: #f1f1f1;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header-bar">
+        <h1>Simulador Operativo: Plan Agregado</h1>
+    </div>
+
+    <div class="container">
+        <h2>Parámetros de Operación</h2>
+        
+        <div class="params-container">
+            <!-- Grupo 1: Recursos Humanos -->
+            <div class="param-group">
+                <h3>👥 Recursos Humanos</h3>
+                <table class="param-table">
+                    <tr>
+                        <td class="label"><span class="tooltip-container" data-tooltip="Cantidad de unidades que un solo trabajador es capaz de terminar en un mes completo.">Productividad (Unid/Mes)<span class="tooltip-icon">?</span></span></td>
+                        <td><input type="number" id="p_prod" value="1" onchange="calcular()"></td>
+                    </tr>
+                    <tr>
+                        <td class="label"><span class="tooltip-container" data-tooltip="El sueldo fijo y beneficios de ley que se paga a un trabajador operativo al mes.">Salario Mensual<span class="tooltip-icon">?</span></span></td>
+                        <td><input type="number" id="p_salario" value="2200" onchange="calcular()"></td>
+                    </tr>
+                    <tr>
+                        <td class="label"><span class="tooltip-container" data-tooltip="El gasto de reclutar, evaluar, realizar exámenes médicos y capacitar a un nuevo operario.">Costo Contratación<span class="tooltip-icon">?</span></span></td>
+                        <td><input type="number" id="p_contra" value="2600" onchange="calcular()"></td>
+                    </tr>
+                    <tr>
+                        <td class="label"><span class="tooltip-container" data-tooltip="El gasto de liquidación y cese laboral al despedir a un operario.">Costo Despido<span class="tooltip-icon">?</span></span></td>
+                        <td><input type="number" id="p_desp" value="1400" onchange="calcular()"></td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- Grupo 2: Inventario y Capacidad -->
+            <div class="param-group" style="border-top-color: #F9C000;">
+                <h3>📦 Inventario y Capacidad</h3>
+                <table class="param-table">
+                    <tr>
+                        <td class="label"><span class="tooltip-container" data-tooltip="Lo que cuesta guardar y asegurar una unidad física en el almacén durante un mes.">Costo Inventario<span class="tooltip-icon">?</span></span></td>
+                        <td><input type="number" id="p_inv" value="80" onchange="calcular()"></td>
+                    </tr>
+                    <tr>
+                        <td class="label"><span class="tooltip-container" data-tooltip="La pérdida financiera o penalidad al no cumplir con la demanda a tiempo (Quiebre de stock).">Costo Órdenes Atrasadas<span class="tooltip-icon">?</span></span></td>
+                        <td><input type="number" id="p_ord_atr" value="700" onchange="calcular()"></td>
+                    </tr>
+                    <tr>
+                        <td class="label"><span class="tooltip-container" data-tooltip="El stock de seguridad mínimo requerido, calculado como un % de la demanda del mes siguiente.">Política Inv. Final (%)<span class="tooltip-icon">?</span></span></td>
+                        <td><input type="number" id="p_pol_inv" value="10" onchange="calcular()"></td>
+                    </tr>
+                    <tr>
+                        <td class="label"><span class="tooltip-container" data-tooltip="El límite legal o político de producción en horas extras, calculado como un % de la capacidad normal.">Límite Horas Extras (%)<span class="tooltip-icon">?</span></span></td>
+                        <td><input type="number" id="p_lim_he" value="20" onchange="calcular()"></td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- Grupo 3: Finanzas -->
+            <div class="param-group" style="border-top-color: #4CAF50;">
+                <h3>💰 Finanzas</h3>
+                <table class="param-table">
+                    <tr>
+                        <td class="label"><span class="tooltip-container" data-tooltip="El ingreso que la empresa recibe por cada unidad entregada al cliente.">Precio de Venta<span class="tooltip-icon">?</span></span></td>
+                        <td><input type="number" id="p_precio" value="8000" onchange="calcular()"></td>
+                    </tr>
+                    <tr>
+                        <td class="label"><span class="tooltip-container" data-tooltip="Gastos constantes que se pagan produzcas o no (alquiler de planta, sueldos administrativos, luz).">Costos Fijos<span class="tooltip-icon">?</span></span></td>
+                        <td><input type="number" id="p_fijos" value="200000" onchange="calcular()"></td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <h2>Matriz de Producción</h2>
+        <div id="matriz-container"></div>
+    </div>
+
+<script>
+    const periodos = 13;
+    const demanda = [30, 47, 106, 170, 214, 240, 180, 220, 120, 192, 178, 168, 154];
+    
+    let init_vacaciones = [100, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    let init_contratos = [0, 0, 74, 63, 41, 18, 0, 26, 0, 62, 0, 0, 0];
+    let init_despidos = [50, 62, 0, 0, 0, 0, 50, 0, 82, 0, 13, 10, 13];
+    let inv_inicial = 50;
+    let trab_inicial = 150;
+
+    function formatCurrency(num) {
+        return new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN', minimumFractionDigits: 0 }).format(num);
+    }
+
+    function crearTabla() {
+        let html = '<table class="matriz-table"><thead><tr><th>Concepto</th>';
+        for (let i = 1; i <= periodos; i++) html += `<th>Mes ${i}</th>`;
+        html += '</tr></thead><tbody>';
+
+        html += `<tr><td class="label">🎯 Demanda Proyectada</td>`;
+        for (let i = 0; i < periodos; i++) html += `<td>${demanda[i]}</td>`;
+        html += `</tr>`;
+
+        // GRUPO: FUERZA LABORAL
+        html += `<tr class="group-header"><td colspan="14">👥 Gestión de Fuerza Laboral</td></tr>`;
+        
+        html += `<tr><td class="label">Trabajadores Iniciales</td>`;
+        for (let i = 0; i < periodos; i++) html += `<td id="trab_ini_${i}">0</td>`;
+        html += `</tr>`;
+
+        html += `<tr class="editable-row"><td class="label">Vacaciones</td>`;
+        for (let i = 0; i < periodos; i++) html += `<td><input type="number" id="vac_${i}" value="${init_vacaciones[i]}" onchange="calcular()"></td>`;
+        html += `</tr>`;
+
+        html += `<tr class="editable-row"><td class="label">Contrataciones</td>`;
+        for (let i = 0; i < periodos; i++) html += `<td><input type="number" id="con_${i}" value="${init_contratos[i]}" onchange="calcular()"></td>`;
+        html += `</tr>`;
+
+        html += `<tr class="editable-row"><td class="label">Despidos</td>`;
+        for (let i = 0; i < periodos; i++) html += `<td><input type="number" id="des_${i}" value="${init_despidos[i]}" onchange="calcular()"></td>`;
+        html += `</tr>`;
+
+        html += `<tr><td class="label">Trabajadores Productivos</td>`;
+        for (let i = 0; i < periodos; i++) html += `<td id="trab_prod_${i}">0</td>`;
+        html += `</tr>`;
+
+        html += `<tr><td class="label">Trabajadores Finales</td>`;
+        for (let i = 0; i < periodos; i++) html += `<td id="trab_fin_${i}">0</td>`;
+        html += `</tr>`;
+
+        // GRUPO: PRODUCCION
+        html += `<tr class="group-header"><td colspan="14">⚙️ Nivel de Producción</td></tr>`;
+
+        html += `<tr><td class="label">Capacidad H. Normal</td>`;
+        for (let i = 0; i < periodos; i++) html += `<td id="cap_norm_${i}">0</td>`;
+        html += `</tr>`;
+
+        html += `<tr class="editable-row"><td class="label">Producción H. Extras</td>`;
+        for (let i = 0; i < periodos; i++) html += `<td><input type="number" id="he_${i}" value="0" onchange="calcular()"></td>`;
+        html += `</tr>`;
+
+        html += `<tr class="warning-row"><td class="label">Restricción H. Extras (Max permitidas)</td>`;
+        for (let i = 0; i < periodos; i++) html += `<td id="rest_he_${i}">0</td>`;
+        html += `</tr>`;
+
+        // GRUPO: INVENTARIO
+        html += `<tr class="group-header"><td colspan="14">📦 Flujo de Inventarios</td></tr>`;
+
+        html += `<tr><td class="label">Inventario Disponible (Total)</td>`;
+        for (let i = 0; i < periodos; i++) html += `<td id="inv_disp_${i}">0</td>`;
+        html += `</tr>`;
+
+        html += `<tr><td class="label">Inventario Final (Sobrante)</td>`;
+        for (let i = 0; i < periodos; i++) html += `<td id="inv_fin_${i}">0</td>`;
+        html += `</tr>`;
+
+        html += `<tr class="warning-row"><td class="label">Restricción Inventario (Stock Seguridad)</td>`;
+        for (let i = 0; i < periodos; i++) html += `<td id="rest_inv_${i}">0</td>`;
+        html += `</tr>`;
+
+        // GRUPO: FINANZAS
+        html += `<tr class="group-header"><td colspan="14">💰 Resultados Financieros</td></tr>`;
+
+        html += `<tr class="result-row"><td class="label">COSTO TOTAL (Operación)</td>`;
+        for (let i = 0; i < periodos; i++) html += `<td id="c_total_${i}">0</td>`;
+        html += `</tr>`;
+
+        html += `<tr class="result-row"><td class="label">INGRESOS (Ventas)</td>`;
+        for (let i = 0; i < periodos; i++) html += `<td id="ingresos_${i}">0</td>`;
+        html += `</tr>`;
+
+        html += `<tr class="result-row" style="background-color:#e8f5e9;"><td class="label" style="background-color:#c8e6c9; color:#2e7d32;">MARGEN NETO</td>`;
+        for (let i = 0; i < periodos; i++) html += `<td id="margen_${i}" style="color:#2e7d32;">0</td>`;
+        html += `</tr>`;
+
+        html += '</tbody></table>';
+        document.getElementById('matriz-container').innerHTML = html;
+        calcular();
+    }
+
+    function calcular() {
+        let p_inv = parseFloat(document.getElementById('p_inv').value);
+        let p_ord_atr = parseFloat(document.getElementById('p_ord_atr').value);
+        let p_pol_inv = parseFloat(document.getElementById('p_pol_inv').value) / 100;
+        let p_lim_he = parseFloat(document.getElementById('p_lim_he').value) / 100;
+        let p_prod = parseFloat(document.getElementById('p_prod').value);
+        let p_salario = parseFloat(document.getElementById('p_salario').value);
+        let p_contra = parseFloat(document.getElementById('p_contra').value);
+        let p_desp = parseFloat(document.getElementById('p_desp').value);
+        let p_precio = parseFloat(document.getElementById('p_precio').value);
+        let p_fijos = parseFloat(document.getElementById('p_fijos').value);
+
+        let trabajadores_actuales = trab_inicial;
+        let inv_actual = inv_inicial;
+
+        for (let i = 0; i < periodos; i++) {
+            let vac = parseFloat(document.getElementById(`vac_${i}`).value) || 0;
+            let con = parseFloat(document.getElementById(`con_${i}`).value) || 0;
+            let des = parseFloat(document.getElementById(`des_${i}`).value) || 0;
+            let he_input = document.getElementById(`he_${i}`);
+            let he = parseFloat(he_input.value) || 0;
+
+            document.getElementById(`trab_ini_${i}`).innerText = trabajadores_actuales;
+
+            let trab_prod = trabajadores_actuales - vac + con - des;
+            let trab_fin = trabajadores_actuales + con - des;
+            
+            let cap_norm = trab_prod * p_prod;
+            let rest_he = cap_norm * p_lim_he;
+            
+            let produccion_total = cap_norm + he;
+            let inv_disp = inv_actual + produccion_total;
+            let inv_fin = inv_disp - demanda[i];
+
+            let rest_inv = (i < periodos - 1) ? (demanda[i + 1] * p_pol_inv) : 0;
+
+            if (he > rest_he) {
+                he_input.style.color = "red";
+            } else {
+                he_input.style.color = "black";
+            }
+
+            let inv_fin_cell = document.getElementById(`inv_fin_${i}`);
+            inv_fin_cell.innerText = inv_fin;
+            if (inv_fin < rest_inv) {
+                inv_fin_cell.style.color = "red";
+            } else {
+                inv_fin_cell.style.color = "black";
+            }
+
+            let c_personal = trab_fin * p_salario;
+            let c_contratos = con * p_contra;
+            let c_despidos = des * p_desp;
+            let c_inventario = inv_fin > 0 ? inv_fin * p_inv : 0;
+            let c_ordenes_atr = inv_fin < 0 ? Math.abs(inv_fin) * p_ord_atr : 0; 
+            
+            let costo_total = c_personal + c_contratos + c_despidos + c_inventario + c_ordenes_atr;
+
+            let ventas = Math.min(inv_disp, demanda[i]); 
+            let ingresos = ventas * p_precio;
+            let margen = ingresos - costo_total - p_fijos;
+
+            document.getElementById(`trab_prod_${i}`).innerText = trab_prod;
+            document.getElementById(`trab_fin_${i}`).innerText = trab_fin;
+            document.getElementById(`cap_norm_${i}`).innerText = cap_norm;
+            document.getElementById(`rest_he_${i}`).innerText = rest_he.toFixed(1);
+            document.getElementById(`inv_disp_${i}`).innerText = inv_disp;
+            document.getElementById(`rest_inv_${i}`).innerText = rest_inv.toFixed(1);
+            
+            document.getElementById(`c_total_${i}`).innerText = formatCurrency(costo_total);
+            document.getElementById(`ingresos_${i}`).innerText = formatCurrency(ingresos);
+            
+            let margen_cell = document.getElementById(`margen_${i}`);
+            margen_cell.innerText = formatCurrency(margen);
+            if(margen < 0) {
+                margen_cell.style.color = "#d32f2f";
+            } else {
+                margen_cell.style.color = "#2e7d32";
+            }
+
+            trabajadores_actuales = trab_fin;
+            inv_actual = inv_fin > 0 ? inv_fin : 0; 
+        }
+    }
+
+    crearTabla();
+</script>
+
+</body>
+</html>
